@@ -1,8 +1,8 @@
 package com.ROUTE.LMS_SERVICE.Controller;
 
+import com.ROUTE.LMS_SERVICE.DTOs.LoginRequest;
 import com.ROUTE.LMS_SERVICE.DTOs.RegisterRequest;
-import com.ROUTE.LMS_SERVICE.DTOs.RegisterResponse;
-import com.ROUTE.LMS_SERVICE.Repository.UserREpo;
+import com.ROUTE.LMS_SERVICE.DTOs.AuthResponse;
 import com.ROUTE.LMS_SERVICE.Service.AuthService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -21,9 +21,17 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/register")
-    public ResponseEntity<RegisterResponse> registerUser(
+    public ResponseEntity<AuthResponse> registerUser(
             @Valid @RequestBody RegisterRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(authService.register(request));
+
+    }
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> registerUser(
+            @Valid @RequestBody LoginRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(authService.login(request));
 
     }
 }
