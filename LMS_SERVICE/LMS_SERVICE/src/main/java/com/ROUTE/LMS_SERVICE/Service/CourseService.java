@@ -14,8 +14,11 @@ import com.ROUTE.LMS_SERVICE.Repository.UserREpo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -35,12 +38,10 @@ public class CourseService {
     private final TagService tagService;
     private final LessonRepo lessonRepo;
 
-
-
-    // instructorId مؤقت لحد ما تضيف Security وتجيبه من الـJWT
     @Transactional
     public CreateCourseResponse createCourse(
-            CreateCourseRequest request
+            CreateCourseRequest request,
+            UserDetails userDetails
     ) {
         String title = request.title().trim();
 
@@ -64,7 +65,9 @@ public class CourseService {
             ));
         }
 
-        User instructor = userRepo.findById(4L).orElseThrow(
+        String email=userDetails.getUsername();
+
+        User instructor = userRepo.findByEmail(email).orElseThrow(
                 ()-> new ApiException(
                         "User does not exist",
                         HttpStatus.NOT_FOUND,
@@ -103,7 +106,7 @@ public class CourseService {
                 .build();
     }
   @Transactional
-    public UpdateCourseResponse updateCourse(Long courseId, UpdateCourseRequest request) {
+    public UpdateCourseResponse updateCourse(Long courseId, UpdateCourseRequest request,UserDetails userDetails) {
 
         Course course= courseRepo.findById(courseId).orElseThrow(
                 () -> new ResponseStatusException(
@@ -134,6 +137,26 @@ public class CourseService {
                           HttpStatus.NOT_FOUND, "Prerequisite course not found"
                   ));
       }
+
+      User user = userRepo.findByEmail(userDetails.getUsername()).orElseThrow(
+              ()-> new ApiException(
+                      "User not found",
+                      HttpStatus.NOT_FOUND,
+                      "User not found"
+              )
+      );
+
+      boolean isOwner=course.getInstructor().getId().equals(user.getId());
+      boolean isAdmin=user.getRole().equals(UserRole.ADMIN);
+
+      if(!isOwner&&!isAdmin) {
+          throw new ApiException(
+                  "You are not own that course",
+                  HttpStatus.FORBIDDEN,
+                  "You are not own that course"
+          );
+      }
+
       log.info("Updating course with title: " + title);
 
         course.setTitle(request.title().trim());
@@ -161,9 +184,8 @@ Set<String> tags = course.getTags().stream().map(Tag::getName).collect(Collector
     }
 
     @Transactional
-    public AddLessonResponse addLesson(AddLessonRequest request,Long courseId) {
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
+    public AddLessonResponse addLesson(AddLessonRequest request,Long courseId,UserDetails userDetails) {
+
         Course course = courseRepo.findById(courseId).orElseThrow(
                 () -> new ApiException(
                         "Course Not found",
@@ -172,25 +194,23 @@ Set<String> tags = course.getTags().stream().map(Tag::getName).collect(Collector
                 )
         );
 
-        assert authentication != null;
-        User user = userRepo.findByEmail(authentication.getName()).orElseThrow(
+        String email = userDetails.getUsername();
+        User user = userRepo.findByEmail(email).orElseThrow(
                 () -> new ApiException(
                         "User Not Found",
                         HttpStatus.NOT_FOUND,
                         "USER NOT FOUND"
                 )
         );
+        boolean isOwner=course.getInstructor().getId().equals(user.getId());
+        boolean isAdmin=user.getRole().equals(UserRole.ADMIN);
 
-        boolean isOwner = course.getInstructor().getId().equals(user.getId());
-        if(user.getRole().equals(UserRole.INSTRUCTOR)) {
-            if(!isOwner) {
-                throw new ApiException(
-                        "You Can't add to this course",
-                        HttpStatus.FORBIDDEN,
-                        "You Can't add to this course"
-                );
-
-            }
+        if(!isOwner&&!isAdmin) {
+            throw new ApiException(
+                    "You are not own that course",
+                    HttpStatus.FORBIDDEN,
+                    "You are not own that course"
+            );
         }
         if(lessonRepo.existsByCourse_IdAndOrderIndex(courseId, request.orderIndex())) {
             throw new ApiException(
@@ -227,7 +247,7 @@ Set<String> tags = course.getTags().stream().map(Tag::getName).collect(Collector
 
     }
     @Transactional
-    public PublishCourseResponse publishCourse(  Long courseId) {
+    public PublishCourseResponse publishCourse(  Long courseId,UserDetails userDetails) {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
         Course course = courseRepo.findById(courseId).orElseThrow(
@@ -238,8 +258,8 @@ Set<String> tags = course.getTags().stream().map(Tag::getName).collect(Collector
                 )
         );
 
-        assert authentication != null;
-        User user= userRepo.findByEmail(authentication.getName()).orElseThrow(
+        String email = userDetails.getUsername();
+        User user= userRepo.findByEmail(email).orElseThrow(
                 () -> new ApiException(
                         "User Not Found",
                         HttpStatus.NOT_FOUND,
@@ -247,15 +267,15 @@ Set<String> tags = course.getTags().stream().map(Tag::getName).collect(Collector
                 )
         );
 
-        boolean isOwner = course.getInstructor().getId().equals(user.getId());
+        boolean isOwner=course.getInstructor().getId().equals(user.getId());
+        boolean isAdmin=user.getRole().equals(UserRole.ADMIN);
 
-        if(user.getRole().equals(UserRole.INSTRUCTOR)&&!isOwner) {
+        if(!isOwner&&!isAdmin) {
             throw new ApiException(
-                    "You Can't Publish this Course",
+                    "You are not own that course",
                     HttpStatus.FORBIDDEN,
-                    "You Can't Publish this Course"
+                    "You are not own that course"
             );
-
         }
          if(course.getStatus()!=CourseStatus.DRAFT){
              throw new ApiException(
@@ -289,7 +309,7 @@ Set<String> tags = course.getTags().stream().map(Tag::getName).collect(Collector
 
     }
     @Transactional
-    public ArchiveCourseResponse archiveCourse(  Long courseId) {
+    public ArchiveCourseResponse archiveCourse(  Long courseId,UserDetails userDetails) {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
         Course course = courseRepo.findById(courseId).orElseThrow(
@@ -300,8 +320,8 @@ Set<String> tags = course.getTags().stream().map(Tag::getName).collect(Collector
                 )
         );
 
-        assert authentication != null;
-        User user= userRepo.findByEmail(authentication.getName()).orElseThrow(
+        String email=userDetails.getUsername();
+        User user= userRepo.findByEmail(email).orElseThrow(
                 () -> new ApiException(
                         "User Not Found",
                         HttpStatus.NOT_FOUND,
@@ -309,15 +329,15 @@ Set<String> tags = course.getTags().stream().map(Tag::getName).collect(Collector
                 )
         );
 
-        boolean isOwner = course.getInstructor().getId().equals(user.getId());
+        boolean isOwner=course.getInstructor().getId().equals(user.getId());
+        boolean isAdmin=user.getRole().equals(UserRole.ADMIN);
 
-        if(user.getRole().equals(UserRole.INSTRUCTOR)&&!isOwner) {
+        if(!isOwner&&!isAdmin) {
             throw new ApiException(
-                    "You Can't Archived this Course",
+                    "You are not own that course",
                     HttpStatus.FORBIDDEN,
-                    "You Can't Archived this Course"
+                    "You are not own that course"
             );
-
         }
         if(course.getStatus()!=CourseStatus.PUBLISHED){
             throw new ApiException(

@@ -9,4 +9,5 @@ public interface CourseRepo extends JpaRepository<Course,Long> {
 
     Boolean existsByTitleIgnoreCase(String title);
     Boolean existsByTitleIgnoreCaseAndIdNot(String title,Long id);
+
 }
