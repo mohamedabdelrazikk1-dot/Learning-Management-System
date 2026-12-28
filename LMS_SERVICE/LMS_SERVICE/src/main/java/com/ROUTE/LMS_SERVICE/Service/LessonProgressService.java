@@ -6,6 +6,7 @@ import com.ROUTE.LMS_SERVICE.Enums.COHORTS_STATUS;
 import com.ROUTE.LMS_SERVICE.Enums.EnrollmentStatus;
 import com.ROUTE.LMS_SERVICE.Exceptions.ApiException;
 import com.ROUTE.LMS_SERVICE.Repository.*;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,7 @@ public class LessonProgressService {
     private final LessonProgressRepo lessonProgressRepo;
     private final UserREpo userREpo;
 
-
+@Transactional
     public LessonProgressResponse getLessonProgress(long enrollmentId, long lessonId, UserDetails userDetails) {
 
         Enrollment enrollment=enrollmentRepo.findById(enrollmentId).orElseThrow(

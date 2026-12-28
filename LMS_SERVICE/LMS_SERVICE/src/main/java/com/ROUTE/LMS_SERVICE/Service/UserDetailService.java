@@ -18,7 +18,9 @@ public class UserDetailService implements UserDetailsService {
   private final PasswordEncoder passwordEncoder;
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        log.info(passwordEncoder.encode("TEMP_PASSWORD"));
+
+
+
 
         User user = userRepo.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException(email));
 

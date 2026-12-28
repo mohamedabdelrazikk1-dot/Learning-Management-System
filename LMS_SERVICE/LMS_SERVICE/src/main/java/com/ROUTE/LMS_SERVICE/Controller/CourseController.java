@@ -19,13 +19,13 @@ public class CourseController {
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN,INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     public CreateCourseResponse createCourse(@RequestBody @Valid CreateCourseRequest request,
                                              @AuthenticationPrincipal UserDetails userDetails) {
         return courseService.createCourse(request,userDetails);
     }
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN,INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     public UpdateCourseResponse updateCourse(@RequestBody @Valid UpdateCourseRequest request, @PathVariable Long id
     ,@AuthenticationPrincipal UserDetails userDetails
     ){
@@ -35,7 +35,7 @@ public class CourseController {
     }
 
     @PostMapping("/{id}/lessons")
-    @PreAuthorize("hasAnyRole('ADMIN,INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     public AddLessonResponse addLesson(@RequestBody @Valid AddLessonRequest request,
                                        @PathVariable Long id,
                                        @AuthenticationPrincipal UserDetails userDetails
@@ -46,7 +46,7 @@ public class CourseController {
     }
 
     @PatchMapping("/{id}/publish")
-    @PreAuthorize("hasAnyRole('ADMIN,INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN','INSTRUCTOR')")
     public PublishCourseResponse publishCourse(@PathVariable  long id,@AuthenticationPrincipal UserDetails userDetails)
     {
         return courseService.publishCourse(id,userDetails);
@@ -54,7 +54,7 @@ public class CourseController {
 
 
     @PatchMapping("/{id}/archive")
-    @PreAuthorize("hasAnyRole('ADMIN,INSTRUCTOR')")
+    @PreAuthorize("hasAnyRole('ADMIN,'INSTRUCTOR')")
     public ArchiveCourseResponse archiveCourse(@PathVariable  long id,@AuthenticationPrincipal UserDetails userDetails){
         return courseService.archiveCourse(id, userDetails);
     }
