@@ -23,6 +23,7 @@ public interface EnrollmentRepo extends JpaRepository<Enrollment,Long> {
             Long cohortId,
             EnrollmentStatus status
     );
+  boolean  existsByStudent_IdAndCohort_IdAndEnrollmentStatus(long studentId, long cohortId, EnrollmentStatus status);
 
 
 
