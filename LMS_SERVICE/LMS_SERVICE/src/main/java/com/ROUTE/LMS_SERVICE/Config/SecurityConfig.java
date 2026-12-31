@@ -32,7 +32,7 @@ public class SecurityConfig {
                 authorizeHttpRequests(
                         authorizeRequests ->
                                 authorizeRequests
-                                        .requestMatchers("/api/v1/auth/register","/api/v1/auth/login","/api/v1/certificates/verify/{code}")
+                                        .requestMatchers("/api/v1/auth/register","/api/v1/auth/login","/api/v1/certificates/verify/{code}","/api/v1/users/me")
                                         .permitAll()
                                         .anyRequest().authenticated()
                 )
