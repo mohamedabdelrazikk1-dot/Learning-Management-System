@@ -1,4 +1,4 @@
-package com.ROUTE.LMS_SERVICE.tests;
+package com.ROUTE.LMS_SERVICE;
 
 import com.ROUTE.LMS_SERVICE.Service.GradeService;
 import org.junit.jupiter.api.Test;

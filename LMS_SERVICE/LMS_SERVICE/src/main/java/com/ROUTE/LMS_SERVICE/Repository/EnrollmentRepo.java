@@ -5,6 +5,7 @@ import com.ROUTE.LMS_SERVICE.Enums.EnrollmentStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface EnrollmentRepo extends JpaRepository<Enrollment,Long> {
 
@@ -12,6 +13,7 @@ public interface EnrollmentRepo extends JpaRepository<Enrollment,Long> {
             Long studentId,
             Long cohortId
     );
+
 
     boolean existsByStudent_IdAndCohort_Course_IdAndEnrollmentStatus(
             Long studentId,
@@ -28,7 +30,9 @@ public interface EnrollmentRepo extends JpaRepository<Enrollment,Long> {
 
 
 
-    List<Enrollment> findByStudent_Id(long studentId);
+    Optional< List<Enrollment>> findByStudent_Id(long studentId);
+    List<Enrollment>findByCohort_IdAndEnrollmentStatus(long CohortId, EnrollmentStatus status);
+    List<Enrollment> findByCohort_Id(long CohortId);
 
 
 }

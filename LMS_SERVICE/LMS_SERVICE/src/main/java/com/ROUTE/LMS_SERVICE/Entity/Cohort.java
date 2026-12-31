@@ -9,6 +9,7 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Table(name = "COHORTS")
@@ -37,8 +38,10 @@ public class Cohort {
     @JoinColumn(
             name = "COURSE_ID",
             nullable = false
-
     )
     private Course course;
+
+    @OneToMany(mappedBy = "cohort")
+    List<Enrollment> enrollments;
 
 }

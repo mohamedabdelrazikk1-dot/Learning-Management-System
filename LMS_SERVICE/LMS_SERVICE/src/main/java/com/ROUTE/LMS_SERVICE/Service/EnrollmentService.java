@@ -197,9 +197,13 @@ public class EnrollmentService {
         );
 
 
-        List<Enrollment> enrollments = enrollmentRepo.findByStudent_Id(student.getId());
-
-
+        List<Enrollment> enrollments = enrollmentRepo.findByStudent_Id(student.getId()).orElseThrow(
+                ()->new ApiException(
+                        "Not Found",
+                        HttpStatus.NOT_FOUND,
+                        "Not Found"
+                )
+        );
 
 
         List<MyEnrollmentsResponse> myEnrollmentsResponse = new ArrayList<>();
