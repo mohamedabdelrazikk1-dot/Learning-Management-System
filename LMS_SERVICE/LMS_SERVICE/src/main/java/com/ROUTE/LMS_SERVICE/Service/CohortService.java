@@ -35,6 +35,7 @@ public class CohortService {
     private final CertificateRepo certificateRepo;
     private final ApplicationEventPublisher eventPublisher;
     private final UserREpo userRepo;
+    private final ReportRepo reportRepo;
 
    @Transactional
     public OpenCohortResponse openCohort(@Valid OpenCohortRequest request) {
@@ -313,6 +314,20 @@ public class CohortService {
         return sortedStudents;
 
 
+    }
+    public List<CohortReportResponseDTO> getCohortReports(long minEnrollments) {
+
+        return reportRepo.findReports(minEnrollments)
+                .stream()
+                .map(report -> new CohortReportResponseDTO(
+                        report.getCohortId(),
+                        report.getCourseTitle(),
+                        report.getCohortName(),
+                        report.getEnrolledCount(),
+                        report.getPassedCount(),
+                        report.getAverageFinalGrade()
+                ))
+                .toList();
     }
 
 

@@ -1,15 +1,13 @@
 package com.ROUTE.LMS_SERVICE.Service;
 
 import com.ROUTE.LMS_SERVICE.DTOs.*;
-import com.ROUTE.LMS_SERVICE.Entity.Course;
-import com.ROUTE.LMS_SERVICE.Entity.Lessons;
-import com.ROUTE.LMS_SERVICE.Entity.Tag;
-import com.ROUTE.LMS_SERVICE.Entity.User;
+import com.ROUTE.LMS_SERVICE.Entity.*;
 import com.ROUTE.LMS_SERVICE.Enums.CourseStatus;
 import com.ROUTE.LMS_SERVICE.Enums.UserRole;
 import com.ROUTE.LMS_SERVICE.Exceptions.ApiException;
 import com.ROUTE.LMS_SERVICE.Repository.CourseRepo;
 import com.ROUTE.LMS_SERVICE.Repository.LessonRepo;
+import com.ROUTE.LMS_SERVICE.Repository.ReportRepo;
 import com.ROUTE.LMS_SERVICE.Repository.UserREpo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -37,6 +36,7 @@ public class CourseService {
     private final UserREpo userRepo;
     private final TagService tagService;
     private final LessonRepo lessonRepo;
+
 
     @Transactional
     public CreateCourseResponse createCourse(
@@ -363,4 +363,5 @@ Set<String> tags = course.getTags().stream().map(Tag::getName).collect(Collector
 
 
     }
+
 }

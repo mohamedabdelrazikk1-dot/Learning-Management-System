@@ -45,5 +45,13 @@ public class CohortController {
  return    cohortService.leaderBord(id,user);
   }
 
+  @GetMapping("/api/v1/admin/reports/cohorts")
+  @PreAuthorize("hasRole('ADMIN')")
+  public List<CohortReportResponseDTO> getCohortReports(
+          @RequestParam(defaultValue = "5") long minEnrollments) {
+
+    return cohortService.getCohortReports(minEnrollments);
+  }
+
 
 }
